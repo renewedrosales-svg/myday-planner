@@ -1,20 +1,50 @@
-import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import React, { useEffect } from 'react';
+import { StatusBar, View, ActivityIndicator, StyleSheet } from 'react-native';
 
-export default function App() {
+import AppNavigator from './src/navigation/AppNavigator';
+import { ThemeProvider, useTheme } from './src/context/ThemeContext';
+import { setupNotificationChannel } from './src/services/notifications';
+
+/**
+ * 🔐 Initialize global services safely
+ */
+function AppInitializer({ children }: { children: React.ReactNode }) {
+  const { colors, theme } = useTheme();
+
+  useEffect(() => {
+    const init = async () => {
+      try {
+        await setupNotificationChannel();
+      } catch (error) {
+        console.log('Notification setup error:', error);
+      }
+    };
+
+    init();
+  }, []);
+
   return (
-    <View style={styles.container}>
-      <Text>Open up App.tsx to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
+    <>
+      {/* ✅ Status bar matches theme */}
+      <StatusBar
+        barStyle={theme === 'dark' ? 'light-content' : 'dark-content'}
+        backgroundColor={colors.background}
+      />
+
+      {children}
+    </>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
+/**
+ * 🚀 Root App
+ */
+export default function App() {
+  return (
+    <ThemeProvider>
+      <AppInitializer> 
+        <AppNavigator />
+      </AppInitializer>
+    </ThemeProvider>
+  );
+}
